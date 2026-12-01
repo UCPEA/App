@@ -2,7 +2,7 @@
 
 The UCPEA Member Dashboard brings together the collective bargaining agreement, union updates, benefits guides, and member tools for the University of Connecticut Professional Employees Association. Approved members can read their Area’s Bulletin Board and opt in to push notifications. Area Stewards, UCPEA staff, and administrators use the same app to publish posts and review sign-ups within their roles.
 
-The dashboard is an independent resource based on public UCPEA information. Confirm deadlines, eligibility, and governing language with UCPEA or the collective bargaining agreement. [Open the dashboard](https://justinrogo.github.io/UCPEA/) · [Official UCPEA website](https://ucpea.ct.aft.org/)
+The dashboard is an independent resource based on public UCPEA information. Confirm deadlines, eligibility, and governing language with UCPEA or the collective bargaining agreement. [Open the dashboard](https://ucpea.github.io/App/) · [Official UCPEA website](https://ucpea.ct.aft.org/)
 
 ## What’s in the dashboard
 
@@ -95,16 +95,15 @@ Use **Install** or your browser’s **Add to Home Screen** option to open the da
 
 ## Moving from the old address
 
-Until November 2026 the dashboard lived at `https://justinrogo.github.io/Pages/Work/UCPEA/`. The new address is on the same origin, so sign-ins, appearance settings, and notification permission carry over. The old address now forwards every page, view, and link to the same place here.
+The dashboard is moving from `https://justinrogo.github.io/UCPEA/` to `https://ucpea.github.io/App/`. With the same Supabase project, existing accounts, Area assignments, and Bulletin Board posts are available at the new address. Browser sessions, preferences, saved tracker entries, and push permissions are stored separately for each address.
 
-- **Bookmarks and shared links** keep working through the redirect. Update them when convenient.
-- **Notifications** move on their own. The first time an approved member opens the new address while signed in, the dashboard moves that device’s subscription to the new address and removes the old one. It never asks for permission again. If the browser refuses the silent move, alerts keep arriving through the old address until the member turns on **Show notifications** again. [Subscription move](account-notifications.js)
-- **iPhone and iPad Home Screen apps** must be removed and added again from the new address. A Home Screen icon stays tied to the address it was added from, and notifications on iPhone and iPad only work from the icon. Delete the old icon, open `https://justinrogo.github.io/UCPEA/` in Safari, choose **Share → Add to Home Screen**, open the new icon, then turn on **Show notifications**.
-- **Installed apps on Android and desktop** keep opening, through the redirect, but install the new address and uninstall the old one to get a clean app window.
+- **Bookmarks and shared links** should point to the new address. The previous address is managed in the original repository.
+- **Sign-in and notifications**. Sign in with the same email address and turn on **Show notifications** again on each device. If the old address still sends alerts, turn them off there to avoid duplicates.
+- **Installed apps**. Add the dashboard from the new address and remove the old installation when you are ready. On iPhone and iPad, open the new address in Safari, choose **Share → Add to Home Screen**, then open the dashboard from the new icon before enabling alerts.
 
 ## Local development and deployment
 
-Use Node.js 22 or newer. Build from the saved feed snapshots and serve the production output locally under `/UCPEA/`, the same path GitHub Pages uses.
+Use Node.js 22 or newer. Build from the saved feed snapshots and serve the production output locally under `/App/`, the same path GitHub Pages uses.
 
 ```sh
 npm ci
@@ -112,7 +111,7 @@ npm run build
 npm run preview
 ```
 
-Open the [local dashboard](http://127.0.0.1:4391/UCPEA/). The preview serves `dist/` and uses the Supabase project configured in `account.js` for account and Board operations. Use test accounts or a separate Supabase project for write and notification checks. The build copies the Supabase browser library from `node_modules` into `vendor/` and leaves the backend source, SQL, Markdown, Node scripts, and tests out of `dist/`. [Build](scripts/build.mjs) · [Preview server](scripts/preview.mjs)
+Open the [local dashboard](http://127.0.0.1:4391/App/). The preview serves `dist/` and uses the Supabase project configured in `account.js` for account and Board operations. Use test accounts or a separate Supabase project for write and notification checks. The build copies the Supabase browser library from `node_modules` into `vendor/` and leaves the backend source, SQL, Markdown, Node scripts, and tests out of `dist/`. [Build](scripts/build.mjs) · [Preview server](scripts/preview.mjs)
 
 The build stamps a version into the account menu, below **Sign Out**: `v1.` followed by the number of commits, padded to three digits (58 commits → `v1.058`). It counts every commit reachable from the built one, merge commits included, so it needs the full history; a shallow clone builds without a version. The Pages workflow checks out the full history for this. [Build](scripts/build.mjs)
 
@@ -124,4 +123,6 @@ npm test
 
 Refresh the calendar and Union Wire snapshots with `npm run refresh:calendar` and `npm run refresh:union-wire`.
 
-The GitHub Pages workflow runs the tests, refreshes the feeds, and publishes `dist/` from `main` on every push and every 30 minutes. If a feed refresh fails, the build uses the last saved snapshot. Pull requests run the tests and build without deploying. Apply Supabase migrations and deploy Edge Functions separately when the backend changes. Update the service worker’s cache version when changing cached dashboard files and list new core assets in its precache manifest. [Pages workflow](.github/workflows/deploy.yml) · [Supabase setup](supabase/README.md) · [Service worker](sw.js)
+In the repository, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The Pages workflow runs the tests, refreshes the feeds, and publishes `dist/` from `main` on every push and every 30 minutes. If a feed refresh fails, the build uses the last saved snapshot. Pull requests run the tests and build without deploying. [Pages workflow](.github/workflows/deploy.yml)
+
+When reusing the existing Supabase project, add the new dashboard address to the Auth redirect list before switching members over. Apply Supabase migrations and deploy Edge Functions separately when the backend changes. Update the service worker’s cache version when changing cached dashboard files and list new core assets in its precache manifest. [Supabase setup](supabase/README.md) · [Service worker](sw.js)

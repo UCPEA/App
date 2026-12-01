@@ -84,10 +84,14 @@ await supabase.rpc('approve_signup', { p_user: userId, p_area: 12 });  // staff 
    Only the SQL editor (or a server using the service_role key) can do this;
    nobody can make themselves an admin from the app.
 5. In **Authentication → URL Configuration**, set **Site URL** to
-   `https://justinrogo.github.io/UCPEA/` and add
-   `https://justinrogo.github.io/UCPEA/**` under **Redirect URLs**. Sign-in emails
+   `https://ucpea.github.io/App/` and add
+   `https://ucpea.github.io/App/**` under **Redirect URLs**. Sign-in emails
    link back to the dashboard (`emailRedirectTo` in `account.js`), and Supabase
    only sends people to allowed addresses.
+
+If you are reusing the existing Supabase project, add the new redirect entry
+alongside the previous dashboard's entry. Change **Site URL** when the new
+dashboard becomes the primary address.
 
 Later, these same files work with the Supabase CLI (`supabase link`, then
 `supabase db push`). That is the easier route when the project moves to a

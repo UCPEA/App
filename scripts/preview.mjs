@@ -1,4 +1,4 @@
-// Serve dist/ under /UCPEA/, the same path GitHub Pages uses, so the service
+// Serve dist/ under /App/, the same path GitHub Pages uses, so the service
 // worker scope and relative links match production.
 import http from 'node:http';
 import path from 'node:path';
@@ -6,7 +6,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
-const base = '/UCPEA/';
+const base = '/App/';
 const port = Number(process.env.PORT || 4391);
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -17,7 +17,7 @@ http.createServer(async (request, response) => {
   try {
     if (!['GET', 'HEAD'].includes(request.method)) { response.writeHead(405).end(); return; }
     const url = new URL(request.url, 'http://localhost');
-    if (url.pathname === '/' || url.pathname === '/UCPEA') { response.writeHead(302, { Location: base }).end(); return; }
+    if (url.pathname === '/' || url.pathname === base.slice(0, -1)) { response.writeHead(302, { Location: base }).end(); return; }
     if (!url.pathname.startsWith(base)) { response.writeHead(404).end(); return; }
     let file = path.resolve(root, `.${decodeURIComponent(url.pathname.slice(base.length - 1))}`);
     const relative = path.relative(root, file);
