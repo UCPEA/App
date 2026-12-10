@@ -16,7 +16,7 @@ The dashboard is an independent resource based on public UCPEA information. Conf
 | **Committees** | Find the Executive Board and committee rosters, read what each committee does, and open the **Join a committee** interest form. |
 | **Area Explorer** | Search by building, Area, or steward. Use the map and campus filters to identify an Area and find its steward. |
 | **Calendar, Union Wire, and Document Library** | Browse union events and their details, catch up on UCPEA news and member guides, and search or filter links to forms and reference documents. |
-| **Account menu** | Open **Help** for a five-stop walkthrough (it also plays by itself the first time the dashboard is opened on a device), switch **Dark mode** on or off, or adjust **Text size** from 80% to 120%. Light mode is the default. Approved accounts can also manage push notifications here. Stewards, staff, and admins can replay the **Approvals & posting tour**. |
+| **Account menu** | Open **Help** for a five-stop walkthrough (it also plays by itself on the first visit to **Home** on a device), switch **Dark mode** on or off, or adjust **Text size** from 80% to 120%. Light mode is the default. Approved accounts can also manage push notifications here. Stewards, staff, and admins can replay the **Approvals & posting tour**. |
 
 ## Sign in and get approved
 

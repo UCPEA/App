@@ -2,7 +2,7 @@
 
 // Two walkthroughs share one dialog and spotlight:
 //   Help (account menu): a five-stop tour of the dashboard for everyone. It
-//   plays by itself the first time someone opens the dashboard on a device.
+//   plays by itself the first time someone opens Home on a device.
 //   Approvals & posting: for Area Stewards, UCPEA staff, and admins. It opens by
 //   itself the first time one of them is signed in on a device, and the account
 //   menu replays it.
@@ -314,37 +314,57 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Help tour: plays once, the first time someone opens the dashboard on a device.
+  // Help tour: plays once, the first time someone opens Home on a device.
   // ---------------------------------------------------------------------------
   const HELP_SEEN_KEY = 'ucpea-help-tour-seen';
-  let helpPending = false;
+  let helpTimer;
 
-  function offerHelpTour() {
+  function initHelpTour() {
     try {
-      if (localStorage.getItem(HELP_SEEN_KEY) === '1') return;
-      // The offline worker is installed on the first visit, so a page it
-      // already controls belongs to someone who has been here before.
-      if (navigator.serviceWorker?.controller) {
-        localStorage.setItem(HELP_SEEN_KEY, '1');
-        return;
+      const status = localStorage.getItem(HELP_SEEN_KEY);
+      if (status === '1') return;
+      if (status !== 'pending') {
+        // Keep the old exemption for existing installs. Record a new visitor
+        // before the worker takes control so a deep link can defer the tour.
+        const initialStatus = navigator.serviceWorker?.controller ? '1' : 'pending';
+        localStorage.setItem(HELP_SEEN_KEY, initialStatus);
+        if (initialStatus === '1') return;
       }
     } catch {
       return; // without storage, it would play on every visit
     }
-    // An emailed sign-in link is finishing sign-in; the tour can wait for the next visit.
-    if (/[#&]access_token=/.test(location.hash)) return;
-    helpPending = true;
-    const play = () => {
-      if (busy()) {
-        setTimeout(play, 1200);
-        return;
-      }
-      helpPending = false;
-      try { localStorage.setItem(HELP_SEEN_KEY, '1'); } catch { /* private browsing */ }
-      start(helpSteps);
-    };
-    // Let the first page finish arriving before taking over the screen.
-    setTimeout(play, 1000);
+    document.addEventListener('ucpea-view-change', offerHelpTour);
+    window.addEventListener('hashchange', offerHelpTour);
+    offerHelpTour();
+  }
+
+  function offerHelpTour() {
+    clearTimeout(helpTimer);
+    helpTimer = undefined;
+    if (startingPage || !UCPEADashboard.isHomeScreen()) return;
+    try {
+      if (localStorage.getItem(HELP_SEEN_KEY) !== 'pending') return;
+    } catch {
+      return;
+    }
+    // Let Home finish arriving before taking over the screen.
+    helpTimer = setTimeout(playHelpTour, 1000);
+  }
+
+  function playHelpTour() {
+    helpTimer = undefined;
+    if (!UCPEADashboard.isHomeScreen()) return;
+    if (startingPage || busy()) {
+      helpTimer = setTimeout(playHelpTour, 1200);
+      return;
+    }
+    try {
+      if (localStorage.getItem(HELP_SEEN_KEY) !== 'pending') return;
+      localStorage.setItem(HELP_SEEN_KEY, '1');
+    } catch {
+      return;
+    }
+    start(helpSteps);
   }
 
   // ---------------------------------------------------------------------------
@@ -382,7 +402,7 @@
       const current = window.UCPEAAccount?.profile;
       if (current?.id !== profile.id || hasSeen(current)) return;
       // Wait for the Help tour, any other dialog, or an open menu to be dismissed.
-      if (helpPending || busy()) {
+      if (helpTimer || busy()) {
         offerManagerTour(current);
         return;
       }
@@ -390,7 +410,7 @@
     }, 1200);
   }
 
-  offerHelpTour();
+  initHelpTour();
   document.addEventListener('ucpea-account', event => offerManagerTour(event.detail.profile));
   // account.js runs first and has already announced a saved sign-in.
   offerManagerTour(window.UCPEAAccount?.profile);

@@ -528,6 +528,7 @@ function initDashboardNavigation() {
     }
 
     if (focus) focusTarget.focus({ preventScroll: true });
+    document.dispatchEvent(new Event('ucpea-view-change'));
   }
 
   function navigate(key, hash) {
@@ -766,6 +767,9 @@ function initDashboardNavigation() {
   window.setTimeout(() => { documentElement.dataset.homeSettled = ''; }, 900);
 
   return {
+    isHomeScreen() {
+      return !activeView && ['', '#main-content'].includes(location.hash);
+    },
     showTutorialPage(url, state, scroll = 0) {
       history.replaceState(state, '', url);
       setOpenMenu('');
